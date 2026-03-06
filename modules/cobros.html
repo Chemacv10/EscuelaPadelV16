@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Cobros — Escuela de Pádel</title>
+  <link rel="stylesheet" href="../css/styles.css"/>
+  <link rel="stylesheet" href="../css/nav.css"/>
+  <style>
+    :root {
+      --rojo:        #e05c5c;
+      --rojo-light:  #fff0f0;
+      --amarillo:    #f0a500;
+      --amarillo-l:  #fff8e6;
+      --morado:      #76448a;
+      --morado-l:    #f3eeff;
+      --verde-dark:  #3d9970;
+    }
+
+    /* ── Resumen top ── */
+    .resumen-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 14px 0 10px;
+    }
+    .resumen-card {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(26,35,50,0.07);
+      padding: 12px 6px;
+      text-align: center;
+    }
+    .resumen-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem;
+      line-height: 1;
+    }
+    .resumen-label {
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: #7a90a8;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-top: 3px;
+    }
+    .num-cobrado  { color: var(--verde-dark); }
+    .num-pendiente{ color: var(--rojo); }
+    .num-total    { color: var(--azul); }
+
+    /* ── Selector mes ── */
+    .mes-selector {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(26,35,50,0.07);
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+    .mes-nav {
+      width: 34px; height: 34px;
+      border-radius: 8px;
+      border: 1.5px solid #c8d8e8;
+      background: #fff;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      color: #3d4f63;
+    }
+    .mes-label {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.2rem;
+      letter-spacing: 0.5px;
+      color: #1a2332;
+    }
+
+    /* ── Grupo bloque ── */
+    .grupo-block {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 2px 8px rgba(26,35,50,0.07);
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .grupo-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: var(--negro);
+      color: #fff;
+      cursor: pointer;
+    }
+    .grupo-nombre {
+      font-weight: 800;
+      font-size: 0.88rem;
+    }
+    .grupo-cuota {
+      font-size: 0.75rem;
+      color: var(--verde);
+      font-weight: 700;
+    }
+    .grupo-stats {
+      font-size: 0.65rem;
+      color: #c8d8e8;
+      margin-top: 2px;
+    }
+    .grupo-body { display: block; }
+    .grupo-body.collapsed { display: none; }
+
+    /* ── Fila alumno ── */
+    .alumno-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-bottom: 1px solid #f0f5fb;
+    }
+    .alumno-row:last-child { border-bottom: none; }
+    .alumno-avatar {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background: #e8f3fc;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.72rem; font-weight: 800;
+      color: var(--azul);
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .alumno-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+    .alumno-info { flex: 1; min-width: 0; }
+    .alumno-nombre { font-size: 0.84rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .alumno-sub    { font-size: 0.66rem; color: #7a90a8; margin-top: 1px; }
+    .alumno-sub.deuda { color: var(--rojo); font-weight: 700; }
+
+    /* Badges */
+    .badge {
+      padding: 4px 10px; border-radius: 20px;
+      font-size: 0.65rem; font-weight: 700;
+      white-space: nowrap; cursor: pointer; flex-shrink: 0;
+    }
+    .badge-pagado    { background: #eaf6f0; color: var(--verde-dark); }
+    .badge-pendiente { background: var(--rojo-light); color: var(--rojo); }
+    .badge-bono      { background: var(--morado-l); color: var(--morado); }
+    .badge-libre     { background: var(--amarillo-l); color: var(--amarillo); }
+    .badge-matricula { background: #e8f3fc; color: var(--azul); }
+
+    .btn-registrar {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--azul);
+      background: #e8f3fc;
+      color: var(--azul);
+      font-family: inherit;
+      font-size: 0.70rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* ── Búsqueda ── */
+    .busqueda-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .busqueda-input {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(26,35,50,0.07);
+      padding: 8px 12px;
+    }
+    .busqueda-input input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-family: inherit;
+      font-size: 0.82rem;
+      background: transparent;
+      color: #1a2332;
+    }
+    .busqueda-input input::placeholder { color: #c8d8e8; }
+    .busqueda-icon { font-size: 0.9rem; flex-shrink: 0; }
+
+    /* Sin resultados */
+    .sin-datos {
+      text-align: center;
+      padding: 30px 16px;
+      color: #7a90a8;
+      font-size: 0.82rem;
+    }
+
+    /* ── Modal ── */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(26,35,50,0.45);
+      display: flex; align-items: flex-end; justify-content: center;
+      z-index: 999;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal-sheet {
+      background: #fff;
+      border-radius: 20px 20px 0 0;
+      padding: 20px 18px 36px;
+      width: 100%; max-width: 520px;
+      transform: translateY(100%);
+      transition: transform 0.25s ease;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-overlay.open .modal-sheet { transform: translateY(0); }
+    .modal-handle {
+      width: 40px; height: 4px;
+      background: #c8d8e8; border-radius: 4px;
+      margin: 0 auto 16px;
+    }
+    .modal-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.15rem; margin-bottom: 16px; color: #1a2332;
+    }
+    .form-group { margin-bottom: 12px; }
+    .form-group label {
+      display: block; font-size: 0.70rem; font-weight: 700;
+      color: #7a90a8; text-transform: uppercase;
+      letter-spacing: 0.04em; margin-bottom: 5px;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%; padding: 9px 12px;
+      border: 2px solid #e8f0f7; border-radius: 10px;
+      font-family: inherit; font-size: 0.88rem;
+      background: #f0f5fb; outline: none;
+      box-sizing: border-box;
+    }
+    .form-group textarea { resize: vertical; min-height: 56px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .tipo-btns {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
+    }
+    .tipo-btn {
+      padding: 8px 2px; border-radius: 8px;
+      border: 1.5px solid #c8d8e8; background: #fff;
+      font-family: inherit; font-size: 0.60rem; font-weight: 700;
+      color: #7a90a8; cursor: pointer; text-align: center;
+      transition: all 0.15s;
+    }
+    .tipo-btn.active {
+      border-color: var(--azul);
+      background: #e8f3fc; color: var(--azul);
+    }
+    .tipo-btn .tipo-ico { font-size: 1.1rem; display: block; margin-bottom: 2px; }
+
+    /* Campo bono extra */
+    .bono-extra { display: none; }
+    .bono-extra.visible { display: block; }
+
+    .btn-primary {
+      width: 100%; padding: 13px;
+      border-radius: 10px; border: none;
+      background: var(--negro); color: var(--verde);
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1rem; letter-spacing: 0.5px;
+      cursor: pointer; margin-top: 8px;
+    }
+    .btn-danger-outline {
+      width: 100%; padding: 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--rojo);
+      background: var(--rojo-light); color: var(--rojo);
+      font-family: inherit; font-size: 0.78rem; font-weight: 700;
+      cursor: pointer; margin-top: 8px;
+    }
+
+    /* ── Modal historial ── */
+    .historial-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 0; border-bottom: 1px solid #f0f5fb;
+    }
+    .historial-item:last-child { border-bottom: none; }
+    .hist-mes { font-size: 0.80rem; font-weight: 700; flex: 1; }
+    .hist-importe { font-size: 0.85rem; font-weight: 800; color: var(--verde-dark); }
+    .hist-forma { font-size: 0.66rem; color: #7a90a8; }
+    .hist-ico { font-size: 1.2rem; }
+  </style>
+</head>
+<body>
+
+  <!-- ══ Header ══ -->
+  <header class="app-header-nuevo">
+    <img src="../icons/nav/logo.png" alt="Logo" class="header-logo-img"
+         onerror="this.style.display='none'">
+    <div class="header-text-block">
+      <div class="header-titulo" id="schoolName">Escuela de Pádel</div>
+      <div class="header-subtitulo">— cobros</div>
+    </div>
+  </header>
+  <div class="header-grad-line"></div>
+
+  <!-- ══ Menú PNG ══ -->
+  <nav class="app-nav-nuevo">
+    <div class="nav-grid-top">
+      <a href="../index.html" class="nav-btn-nuevo">
+        <img src="../icons/nav/inicio.png" alt="Inicio"><span>Inicio</span>
+      </a>
+      <a href="alumnos.html" class="nav-btn-nuevo">
+        <img src="../icons/nav/alumnos.png" alt="Alumnos"><span>Alumnos</span>
+      </a>
+      <a href="grupos.html" class="nav-btn-nuevo">
+        <img src="../icons/nav/grupos.png" alt="Grupos"><span>Grupos</span>
+      </a>
+      <a href="ejercicios.html" class="nav-btn-nuevo">
+        <img src="../icons/nav/ejercicios.png" alt="Ejercicios"><span>Ejercicios</span>
+      </a>
+    </div>
+    <div class="nav-grid-bot">
+      <a href="clases.html" class="nav-btn-nuevo">
+        <img src="../icons/nav/clases.png" alt="Clases"><span>Clases</span>
+      </a>
+      <a href="torneos.html" class="nav-btn-nuevo">
+        <img src="../icons/nav/torneos.png" alt="Torneos"><span>Torneos</span>
+      </a>
+      <a href="estadisticas.html" class="nav-btn-nuevo">
+        <img src="../icons/nav/estadisticas.png" alt="Stats"><span>Stats</span>
+      </a>
+      <a href="cobros.html" class="nav-btn-nuevo">
+        <img src="../icons/nav/cobros.png" alt="Cobros"><span>Cobros</span>
+      </a>
+    </div>
+    <div class="nav-sep-line"></div>
+  </nav>
+
+  <!-- ══ Contenido ══ -->
+  <main class="page-wrapper">
+
+    <!-- Resumen mes -->
+    <div class="resumen-row">
+      <div class="resumen-card">
+        <div class="resumen-num num-cobrado" id="totalCobrado">€ 0</div>
+        <div class="resumen-label">Cobrado</div>
+      </div>
+      <div class="resumen-card">
+        <div class="resumen-num num-pendiente" id="totalPendiente">€ 0</div>
+        <div class="resumen-label">Pendiente</div>
+      </div>
+      <div class="resumen-card">
+        <div class="resumen-num num-total" id="totalMes">€ 0</div>
+        <div class="resumen-label">Total mes</div>
+      </div>
+    </div>
+
+    <!-- Selector mes -->
+    <div class="mes-selector">
+      <button class="mes-nav" onclick="cambiarMes(-1)">‹</button>
+      <div class="mes-label" id="mesLabel">— — —</div>
+      <button class="mes-nav" onclick="cambiarMes(+1)">›</button>
+    </div>
+
+    <!-- Búsqueda -->
+    <div class="busqueda-row">
+      <div class="busqueda-input">
+        <span class="busqueda-icon">🔍</span>
+        <input type="text" id="buscarAlumno" placeholder="Buscar alumno…"
+               oninput="renderCobros()" autocomplete="off">
+      </div>
+      <div class="busqueda-input">
+        <span class="busqueda-icon">👥</span>
+        <input type="text" id="buscarGrupo" placeholder="Buscar grupo…"
+               oninput="renderCobros()" autocomplete="off">
+      </div>
+    </div>
+
+    <!-- Lista grupos -->
+    <div id="listaGrupos"></div>
+
+  </main>
+
+  <!-- ══ Modal Registrar/Editar Pago ══ -->
+  <div class="modal-overlay" id="modalPago">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-title" id="modalPagoTitle">💳 Registrar Pago</div>
+
+      <input type="hidden" id="pagoId"/>
+      <input type="hidden" id="pagoAlumnoId"/>
+
+      <div class="form-group">
+        <label>Tipo de pago</label>
+        <div class="tipo-btns">
+          <button class="tipo-btn active" data-tipo="mensual" onclick="selTipo(this)">
+            <span class="tipo-ico">📅</span>Mensual
+          </button>
+          <button class="tipo-btn" data-tipo="bono" onclick="selTipo(this)">
+            <span class="tipo-ico">🎟</span>Bono
+          </button>
+          <button class="tipo-btn" data-tipo="libre" onclick="selTipo(this)">
+            <span class="tipo-ico">€</span>Libre
+          </button>
+          <button class="tipo-btn" data-tipo="matricula" onclick="selTipo(this)">
+            <span class="tipo-ico">📋</span>Matrícula
+          </button>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Importe (€)</label>
+          <input type="number" id="pagoImporte" min="0" step="0.5"/>
+        </div>
+        <div class="form-group">
+          <label>Fecha</label>
+          <input type="date" id="pagoFecha"/>
+        </div>
+      </div>
+
+      <!-- Solo para bono -->
+      <div class="bono-extra" id="bonoExtra">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Clases del bono</label>
+            <input type="number" id="bonoTotal" min="1" value="10"/>
+          </div>
+          <div class="form-group">
+            <label>Ya usadas</label>
+            <input type="number" id="bonoUsadas" min="0" value="0"/>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Forma de pago</label>
+        <select id="pagoForma">
+          <option>Efectivo</option>
+          <option>Transferencia</option>
+          <option>Bizum</option>
+          <option>Tarjeta</option>
+          <option>Otro</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Notas (opcional)</label>
+        <textarea id="pagoNotas" placeholder="Ej: Incluye deuda de febrero…"></textarea>
+      </div>
+
+      <button class="btn-primary" onclick="guardarPago()">✓ Guardar pago</button>
+      <button class="btn-danger-outline" id="btnEliminarPago" onclick="eliminarPago()" style="display:none">
+        🗑 Eliminar este pago
+      </button>
+      <button class="btn-danger-outline" style="background:#f0f5fb;border-color:#c8d8e8;color:#7a90a8;margin-top:6px;" onclick="cerrarModal('modalPago')">
+        Cancelar
+      </button>
+    </div>
+  </div>
+
+  <!-- ══ Modal Historial alumno ══ -->
+  <div class="modal-overlay" id="modalHistorial">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-title" id="modalHistTitle">📋 Historial</div>
+      <div id="historialContent"></div>
+      <button class="btn-danger-outline" style="background:#f0f5fb;border-color:#c8d8e8;color:#7a90a8;margin-top:12px;" onclick="cerrarModal('modalHistorial')">
+        Cerrar
+      </button>
+    </div>
+  </div>
+
+  <script src="../data/store.js"></script>
+  <script src="cobros.js"></script>
+</body>
+</html>
